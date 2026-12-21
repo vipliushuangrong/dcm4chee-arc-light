@@ -99,6 +99,7 @@ class AuditInfo {
     static final int SERIES_DESC = 44;
     static final int MODALITY = 45;
     static final int QUERY = 46;
+    static final int SERIES_ACCESS_CONTROL_ID = 47;
 
     private final String[] fields;
 
@@ -150,7 +151,8 @@ class AuditInfo {
                 encode(i.studyDesc),
                 encode(i.seriesDesc),
                 encode(i.modality),
-                encode(i.query)
+                encode(i.query),
+                encode(i.seriesAccessControlID)
         };
     }
 
@@ -159,7 +161,10 @@ class AuditInfo {
     }
 
     String getField(int field) {
-        return decode(StringUtils.maskEmpty(fields[field], null));
+        // spool files written by previous versions may contain fewer fields
+        return field < fields.length
+                ? decode(StringUtils.maskEmpty(fields[field], null))
+                : null;
     }
 
     private static String decode(String val) {

@@ -765,6 +765,7 @@ public class AuditService {
                     .mppsUID(ctx.getMppsInstanceUID())
                     .outcome(ctx.getException() == null ? null : ctx.getException().getMessage())
                     .errorCode(ctx.getException())
+                    .seriesAccessControlIDs(ctx.getStoredInstance())
                     .toAuditInfo();
 
             if (storeSession.getImpaxReportEndpoint() != null) {

@@ -44,7 +44,9 @@ import org.dcm4che3.data.*;
 import org.dcm4che3.net.service.DicomServiceException;
 import org.dcm4chee.arc.conf.ArchiveDeviceExtension;
 import org.dcm4chee.arc.conf.ShowPatientInfo;
+import org.dcm4chee.arc.entity.Instance;
 import org.dcm4chee.arc.entity.Patient;
+import org.dcm4chee.arc.entity.Series;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -58,6 +60,7 @@ import java.util.stream.Collectors;
 
 class AuditInfoBuilder {
     private static final Logger LOG = LoggerFactory.getLogger(AuditInfoBuilder.class);
+    private static final String NO_ACCESS_CONTROL_ID = "NONE";
 
     final String callingHost;
     final String callingUserID;
@@ -106,6 +109,7 @@ class AuditInfoBuilder {
     final String seriesDesc;
     final String modality;
     final String query;
+    final String seriesAccessControlID;
 
     static class Builder {
         private String callingHost;
@@ -155,6 +159,7 @@ class AuditInfoBuilder {
         private String seriesDesc;
         private String modality;
         private String query;
+        private String seriesAccessControlID;
 
         Builder callingHost(String val) {
             callingHost = val;
@@ -256,6 +261,16 @@ class AuditInfoBuilder {
         }
         Builder query(String val) {
             query = val;
+            return this;
+        }
+        Builder seriesAccessControlIDs(Instance instance) {
+            if (instance != null) {
+                Series series = instance.getSeries();
+                // explicit value to make Series without Access Control ID visible in audits aggregating several Series
+                seriesAccessControlID = series.getAccessControlIDsAsString() != null
+                        ? series.getAccessControlIDsAsString()
+                        : NO_ACCESS_CONTROL_ID;
+            }
             return this;
         }
         Builder destUserID(String val) {
@@ -402,6 +417,7 @@ class AuditInfoBuilder {
         queryPOID = builder.queryPOID;
         queryString = builder.queryString;
         query = builder.query;
+        seriesAccessControlID = builder.seriesAccessControlID;
         destUserID = builder.destUserID;
         destNapID = builder.destNapID;
         cMoveOriginator = builder.cMoveOriginator;

@@ -191,6 +191,9 @@ class StoreAuditService extends AuditService {
                 AuditMessages.createParticipantObjectDetail("SeriesDescription", auditInfo.getField(AuditInfo.SERIES_DESC)));
         study.getParticipantObjectDetail().add(
                 AuditMessages.createParticipantObjectDetail("Modality", auditInfo.getField(AuditInfo.MODALITY)));
+        // proprietary extension: Access Control IDs of the Series of the stored objects
+        instanceInfo.getSeriesAccessControlIDs().forEach(id -> study.getParticipantObjectDetail().add(
+                AuditMessages.createParticipantObjectDetail("SeriesAccessControlID", id)));
         study.setParticipantObjectDescription(studyParticipantObjDesc(instanceInfo, showSOPIUIDs));
         study.setParticipantObjectDataLifeCycle(AuditMessages.ParticipantObjectDataLifeCycle.OriginationCreation);
         return study;
@@ -203,6 +206,7 @@ class StoreAuditService extends AuditService {
             AuditInfo info = new AuditInfo(instanceLine);
             instanceInfo.addMpps(info);
             instanceInfo.addSOPInstance(info);
+            instanceInfo.addSeriesAccessControlIDs(info);
         });
         return instanceInfo;
     }
@@ -219,6 +223,7 @@ class StoreAuditService extends AuditService {
             
             instanceInfo.addMpps(info);
             instanceInfo.addSOPInstance(info);
+            instanceInfo.addSeriesAccessControlIDs(info);
         });
         return instanceInfo;
     }

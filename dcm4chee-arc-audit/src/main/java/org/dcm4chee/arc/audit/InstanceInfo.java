@@ -41,9 +41,13 @@
 package org.dcm4chee.arc.audit;
 
 import org.dcm4che3.audit.AuditMessages;
+import org.dcm4che3.util.StringUtils;
 
+import java.util.Collections;
 import java.util.HashMap;
 import java.util.HashSet;
+import java.util.Set;
+import java.util.TreeSet;
 
 /**
  * @author Vrinda Nayak <vrinda.nayak@j4care.com>
@@ -56,6 +60,7 @@ class InstanceInfo {
     private final HashSet<String> studyDescriptions = new HashSet<>();
     private final HashSet<String> modalities = new HashSet<>();
     private final HashSet<String> seriesDescriptions = new HashSet<>();
+    private final TreeSet<String> seriesAccessControlIDs = new TreeSet<>();
     HashSet<String> outcomes = new HashSet<>();
     HashSet<AuditMessages.EventTypeCode> errorCodes = new HashSet<>();
 
@@ -77,6 +82,16 @@ class InstanceInfo {
         String mppsUID = info.getField(AuditInfo.MPPS_UID);
         if (mppsUID != null)
             mpps.add(mppsUID);
+    }
+
+    void addSeriesAccessControlIDs(AuditInfo info) {
+        String accessControlIDs = info.getField(AuditInfo.SERIES_ACCESS_CONTROL_ID);
+        if (accessControlIDs != null)
+            Collections.addAll(seriesAccessControlIDs, StringUtils.split(accessControlIDs, '\\'));
+    }
+
+    Set<String> getSeriesAccessControlIDs() {
+        return seriesAccessControlIDs;
     }
 
     HashSet<String> getStudyDates() {
